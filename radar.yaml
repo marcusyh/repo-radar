@@ -1,0 +1,61 @@
+# repo-radar 配置。改完提交即可，下一次运行生效。
+version: 1
+timezone: Asia/Tokyo
+
+report:
+  weekday: 1            # 每周几出报告：1=周一 … 7=周日（按上面的时区）
+  top_per_focus: 10     # 每个重点领域最多列几个
+  top_other: 15         # “其他值得一看”最多列几个；0 = 不要这一栏
+  min_growth: 20        # 一周至少新增多少 star 才进候选
+  cooldown_weeks: 4     # 报过的项目几周内不再报……
+  resurge_factor: 3     # ……除非这周的增长达到上次的这么多倍
+
+tracking:
+  min_stars: 10         # 低于这个 star 数的搜索结果不跟踪
+  max_tracked: 6000     # 最多同时跟踪多少个项目（超出时先丢最久没在搜索里出现的）
+  history_days: 21      # 每个项目保留多少天的 star 快照
+  forget_after_days: 45 # 多少天没出现在搜索结果里就不再跟踪
+
+search:
+  delay_seconds: 3      # 搜索接口每分钟最多 30 次，太密还会触发 GitHub 的二级限流
+  # 不限领域的通用搜索。{days_ago:N} 会换成 N 天前的日期。每页 100 条，最多 10 页。
+  queries:
+    - name: 本周新建
+      q: "created:>={days_ago:7} stars:>=20"
+      pages: 5
+    - name: 30 天内新建
+      q: "created:>={days_ago:30} stars:>=100"
+      pages: 10
+    - name: 近期活跃的大项目
+      q: "pushed:>={days_ago:7} stars:>=1000"
+      pages: 10
+  # 每个重点领域的每个 topic 都会按下面的模板各搜一次（各取前 100）。
+  focus_templates:
+    - "topic:{topic} pushed:>={days_ago:14} stars:>=50"
+    - "topic:{topic} created:>={days_ago:90} stars:>=10"
+
+# 重点领域：报告里各占一栏，按 topic 或简介里的关键词归类。
+focus:
+  ai:
+    label: AI
+    topics: [llm, large-language-models, ai-agents, generative-ai, machine-learning, deep-learning,
+             rag, mcp, diffusion-models, computer-vision, reinforcement-learning, artificial-intelligence]
+    keywords: [LLM, LLMs, GPT, AI agent, AI agents, agentic, machine learning, deep learning,
+               neural network, transformer, diffusion, language model, multimodal, RAG,
+               fine-tuning, inference, embedding, Claude, OpenAI, MCP]
+  blockchain:
+    label: 区块链
+    topics: [blockchain, ethereum, solidity, web3, zero-knowledge, bitcoin, solana, defi]
+    keywords: [blockchain, Ethereum, Solidity, web3, DeFi, Bitcoin, Solana, smart contract,
+               smart contracts, zero-knowledge, zkVM, zk-SNARK, rollup, EVM, onchain, on-chain, crypto wallet]
+  science:
+    label: 科学
+    topics: [bioinformatics, computational-biology, genomics, physics, astronomy, chemistry,
+             scientific-computing, neuroscience, quantum-computing, climate, materials-science, mathematics]
+    keywords: [bioinformatics, genomics, single-cell, protein, molecular, chemistry,
+               astronomy, astrophysics, neuroscience, quantum, climate, materials science,
+               scientific, theorem prover, Lean 4, PDE]
+
+exclude:
+  repos: []    # 例如 owner/name
+  owners: []
